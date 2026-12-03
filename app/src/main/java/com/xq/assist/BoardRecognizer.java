@@ -122,7 +122,10 @@ public class BoardRecognizer {
                         }
                     }
                 }
-                if (rn < 30) { cell.recycle(); continue; }
+                if (rn < 30) {
+                    cell.recycle();
+                    continue;
+                }
 
                 int[] sorted = Arrays.copyOf(ring, rn);
                 Arrays.sort(sorted);
@@ -148,12 +151,18 @@ public class BoardRecognizer {
                         if (rr == mx && sat > 90 && rr > 90) redPx++;
                     }
                 }
-                if (inC < 50) { cell.recycle(); continue; }
+                if (inC < 50) {
+                    cell.recycle();
+                    continue;
+                }
 
                 double inkR = (double) ink / inC;
                 double redR = (double) redPx / inC;
 
-                if (inkR < 0.35 && redR < 0.05) { cell.recycle(); continue; }
+                if (inkR < 0.35 && redR < 0.05) {
+                    cell.recycle();
+                    continue;
+                }
                 boolean red = redR > 0.06;
 
                 int box = (int) (sample * 0.50);
@@ -165,23 +174,18 @@ public class BoardRecognizer {
                 for (int i = 0; i < 14; i++) {
                     if (red != (i < 7)) continue;
                     int d = 0;
-                    for (int k = 0; k < m32.length; k++) if (m32[k] != tpl[i][k]) d++;
-                    if (d < best) { second = best; best = d; bi = i; }
-                    else if (d < second) { second = d; }
+                    for (int k = 0; k < m32.length; k++) {
+                        if (m32[k] != tpl[i][k]) d++;
+                    }
+                    if (d < best) {
+                        second = best;
+                        best = d;
+                        bi = i;
+                    } else if (d < second) {
+                        second = d;
+                    }
                 }
 
                 if (bi >= 0 && best <= ACCEPT && (second - best) >= MARGIN
                         && FenUtil.validateChar(g, FEN_CHARS[bi])
-                        && CharRules.placeOk(g, r, c, FEN_CHARS[bi])) {
-                    g[r][c] = FEN_CHARS[bi];
-                }
-
-                cell.recycle();
-            }
-        }
-        return g;
-    }
-
-    public static boolean same(char[][] a, char[][] b) {
-        if (a == null || b == null) return false;
-        for (int r =
+            
