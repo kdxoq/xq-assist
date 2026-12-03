@@ -23,20 +23,26 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           accept-android-sdk-licenses: true
-          packages: 'platforms;android-34 build-tools;34.0.0 platform-tools'
+
+      - name: Install SDK platforms
+        run: |
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
       - name: Setup Gradle 8.7
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.7'
 
-      - name: Show project tree
+      - name: List files
         run: |
-          echo "--- tracked files ---"
+          echo "=== all tracked files ==="
           find . -path ./.git -prune -o -type f -print | sort
 
+      - name: Diagnostics (config phase only)
+        run: gradle projects --no-daemon
+
       - name: Build release APK
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: gradle assembleRelease --no-daemon
 
       - name: Locate APK
         if: always()
