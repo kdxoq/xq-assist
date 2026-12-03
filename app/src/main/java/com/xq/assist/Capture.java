@@ -10,7 +10,9 @@ public class Capture {
 
     public static Bitmap grabPipe() {
         try {
-            Process p = Runtime.getRuntime().exec(new String[]{"su", "-c", "screencap -p"});
+            Process p = new ProcessBuilder("su", "-c", "screencap -p")
+                    .redirectErrorStream(true)
+                    .start();
             Bitmap b = BitmapFactory.decodeStream(p.getInputStream());
             p.waitFor();
             return b;
