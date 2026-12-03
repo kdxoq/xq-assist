@@ -19,14 +19,24 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: true
-
-      - name: Install SDK platforms
+      - name: Install SDK packages
         run: |
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+          echo "ANDROID_HOME=${ANDROID_HOME:-unset}"
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+
+          SDK_BIN="$ANDROID_HOME/cmdline-tools/latest/bin"
+          if [ ! -x "$SDK_BIN/sdkmanager" ]; then
+            FOUND=$(find "$ANDROID_HOME" -name sdkmanager -type f 2>/dev/null | head -1)
+            if [ -n "$FOUND" ]; then SDK_BIN=$(dirname "$FOUND"); fi
+          fi
+          echo "SDK_BIN=$SDK_BIN"
+          ls "$SDK_BIN" || true
+          export PATH="$SDK_BIN:$PATH"
+
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+          sdkmanager --list_installed | head -40
 
       - name: Setup Gradle 8.7
         uses: gradle/actions/setup-gradle@v3
@@ -34,9 +44,7 @@ jobs:
           gradle-version: '8.7'
 
       - name: List files
-        run: |
-          echo "=== all tracked files ==="
-          find . -path ./.git -prune -o -type f -print | sort
+        run: find . -path ./.git -prune -o -type f -print | sort
 
       - name: Diagnostics (config phase only)
         run: gradle projects --no-daemon
